@@ -49,6 +49,12 @@ FATAL = [
     ("ec2 internal hostname", re.compile(rb"\bip-\d{1,3}-\d{1,3}-\d{1,3}-\d{1,3}\b")),
     ("internal dns suffix", re.compile(rb"\b[\w.-]+\.(?:compute|ec2)\.internal\b")),
     ("ec2 public dns", re.compile(rb"\bec2-\d{1,3}-\d{1,3}-\d{1,3}-\d{1,3}[\w.-]*\.amazonaws\.com\b")),
+    # A scanner that names its target in its greeting: whatever address follows is
+    # ours. scrub-address.py replaces it with this documentation address.
+    ("own address echoed by a scanner",
+     re.compile(rb"MGLNDD_(?!192\.0\.2\.)\d{1,3}(?:\.\d{1,3}){3}")),
+    ("own address in a bare Host header",
+     re.compile(rb'"Host: *(?!192\.0\.2\.)\d{1,3}(?:\.\d{1,3}){3}(?::\d+)?"', re.I)),
 ]
 
 # Real attacker behaviour that merely looks like a leak. Counted, never fatal.

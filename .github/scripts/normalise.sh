@@ -27,6 +27,11 @@ python3 "$S/redact-replay.py" "$DATA"
 python3 "$S/shard-db.py" join "$DATA/db" "$TMP/honeypot.db"
 
 needs_work=0
+# Before anything is derived from it: the feed copies commands out of the database.
+if ! python3 "$S/scrub-address.py" "$DATA" --db "$TMP/honeypot.db" --check; then
+  python3 "$S/scrub-address.py" "$DATA" --db "$TMP/honeypot.db"
+  needs_work=1
+fi
 python3 "$S/index-db.py" "$TMP/honeypot.db" --check || needs_work=1
 python3 "$S/build-rollups.py" "$TMP/honeypot.db" --check || needs_work=1
 
@@ -36,7 +41,7 @@ python3 "$S/build-rollups.py" "$TMP/honeypot.db" --check || needs_work=1
 python3 "$S/reconcile-stats.py" "$DATA" --db "$TMP/honeypot.db"
 
 if [ "$needs_work" = 1 ]; then
-  echo "Database needs the index or the rollups; rebuilding."
+  echo "Database was scrubbed, or needs the index or the rollups; rebuilding."
   python3 "$S/index-db.py" "$TMP/honeypot.db"
   python3 "$S/build-rollups.py" "$TMP/honeypot.db"
   python3 "$S/shard-db.py" split "$DATA/db" "$TMP/honeypot.db"
